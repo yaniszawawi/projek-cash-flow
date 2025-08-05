@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Catatan Keuangan Harian</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -44,6 +45,11 @@
     th {
       background-color: #f2f2f2;
     }
+    canvas {
+      max-width: 600px;
+      margin: 40px auto;
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -51,7 +57,7 @@
 
   <form id="financeForm">
     <input type="date" id="tanggal" required />
-    
+
     <select id="kategori" required>
       <option value="">Pilih Kategori</option>
       <option value="Gaji">Gaji</option>
@@ -61,17 +67,19 @@
       <option value="Fasion">Fasion</option>
       <option value="Paket Data">Paket Data</option>
     </select>
-    
+
     <select id="jenis" required>
       <option value="">Pilih Jenis</option>
       <option value="Pemasukan">Pemasukan</option>
       <option value="Pengeluaran">Pengeluaran</option>
     </select>
-    
+
     <input type="number" id="jumlah" placeholder="Jumlah (Rp)" required />
     <input type="text" id="keterangan" placeholder="Keterangan" />
     <button type="submit">Tambah Transaksi</button>
   </form>
+
+  <canvas id="chartRingkasan"></canvas>
 
   <table id="tabelKeuangan">
     <thead>
@@ -89,6 +97,35 @@
   <script>
     const form = document.getElementById('financeForm');
     const tabel = document.querySelector('#tabelKeuangan tbody');
+    let totalPemasukan = 0;
+    let totalPengeluaran = 0;
+
+    const ctx = document.getElementById('chartRingkasan').getContext('2d');
+    const chart = new Chart(ctx, {
+      type: 'pie',
+      data: {
+        labels: ['Pemasukan', 'Pengeluaran'],
+        datasets: [{
+          label: 'Ringkasan',
+          data: [0, 0],
+          backgroundColor: ['#4caf50', '#f44336'],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    function updateChart() {
+      chart.data.datasets[0].data = [totalPemasukan, totalPengeluaran];
+      chart.update();
+    }
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -96,16 +133,23 @@
       const tanggal = document.getElementById('tanggal').value;
       const kategori = document.getElementById('kategori').value;
       const jenis = document.getElementById('jenis').value;
-      const jumlah = document.getElementById('jumlah').value;
+      const jumlah = parseInt(document.getElementById('jumlah').value);
       const keterangan = document.getElementById('keterangan').value;
 
       const row = tabel.insertRow();
       row.insertCell(0).innerText = tanggal;
       row.insertCell(1).innerText = kategori;
       row.insertCell(2).innerText = jenis;
-      row.insertCell(3).innerText = "Rp " + parseInt(jumlah).toLocaleString();
+      row.insertCell(3).innerText = "Rp " + jumlah.toLocaleString();
       row.insertCell(4).innerText = keterangan;
 
+      if (jenis === 'Pemasukan') {
+        totalPemasukan += jumlah;
+      } else if (jenis === 'Pengeluaran') {
+        totalPengeluaran += jumlah;
+      }
+
+      updateChart();
       form.reset();
     });
   </script>

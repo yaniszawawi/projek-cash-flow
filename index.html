@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Catatan Keuangan Harian</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    form, table {
+      max-width: 600px;
+      margin: auto;
+      margin-top: 20px;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin: 5px 0;
+    }
+    button {
+      padding: 10px;
+      background: green;
+      color: white;
+      border: none;
+      width: 100%;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 30px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background-color: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <h1>Aplikasi Keuangan Harian</h1>
+
+  <form id="financeForm">
+    <input type="date" id="tanggal" required />
+    
+    <select id="kategori" required>
+      <option value="">Pilih Kategori</option>
+      <option value="Gaji">Gaji</option>
+      <option value="Uang Masuk Lainnya">Uang Masuk Lainnya</option>
+      <option value="Makan dan Minum">Makan dan Minum</option>
+      <option value="Minyak Motor">Minyak Motor</option>
+      <option value="Fasion">Fasion</option>
+      <option value="Paket Data">Paket Data</option>
+    </select>
+    
+    <select id="jenis" required>
+      <option value="">Pilih Jenis</option>
+      <option value="Pemasukan">Pemasukan</option>
+      <option value="Pengeluaran">Pengeluaran</option>
+    </select>
+    
+    <input type="number" id="jumlah" placeholder="Jumlah (Rp)" required />
+    <input type="text" id="keterangan" placeholder="Keterangan" />
+    <button type="submit">Tambah Transaksi</button>
+  </form>
+
+  <table id="tabelKeuangan">
+    <thead>
+      <tr>
+        <th>Tanggal</th>
+        <th>Kategori</th>
+        <th>Jenis</th>
+        <th>Jumlah</th>
+        <th>Keterangan</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    const form = document.getElementById('financeForm');
+    const tabel = document.querySelector('#tabelKeuangan tbody');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const tanggal = document.getElementById('tanggal').value;
+      const kategori = document.getElementById('kategori').value;
+      const jenis = document.getElementById('jenis').value;
+      const jumlah = document.getElementById('jumlah').value;
+      const keterangan = document.getElementById('keterangan').value;
+
+      const row = tabel.insertRow();
+      row.insertCell(0).innerText = tanggal;
+      row.insertCell(1).innerText = kategori;
+      row.insertCell(2).innerText = jenis;
+      row.insertCell(3).innerText = "Rp " + parseInt(jumlah).toLocaleString();
+      row.insertCell(4).innerText = keterangan;
+
+      form.reset();
+    });
+  </script>
+</body>
+</html>
